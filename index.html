@@ -26,10 +26,15 @@
      {type:"multi", text:"...", options:[...], pick:3}   pick up to N
      {type:"scale", text:"...", range:[1,5], labels:["low","high"]}
      {type:"words", text:"...", pick:3}                  short free text → word cloud
+     {type:"feed",  text:"...", pick:1}                  free text; screen shows the latest 10 answers
      {type:"compare", a:"id1", b:"id2", labels:["Before","After"]}  same question asked twice
+     {type:"bins", of:"id", bins:[{label:"...", from:[0,2]}, ...]}  regroup a question's answers
+     {type:"recap", items:[{id:"...", label:"..."}, {score:true, label:"..."}, {shift:["a","b"], from:[0], label:"..."}]}
    Extras: correct:2 on a question marks the right option on its results;
            meter:true on an info slide shows minutes, people and cost so far;
-           lead:"..." and note:"..." add a subtitle and a small footnote.
+           explain:"..." adds a line under a quiz's results;
+           lead, punch, note: subtitle, closing line, footnote; strike:true crosses out bullets;
+           cols:[{h:"...", items:[...]}, ...] makes a two-column slide.
 
    reveal (on question slides):
      "live"  results grow on the slide while people vote (default)
@@ -39,87 +44,134 @@
    Give every question a short unique id (letters, digits, -).
    ===================================================================== */
 window.CONFIG = {
-  title: "Detector Integration & HDI: our capabilities",
-  room: "lp-824ngcugn0",   // random channel name; change it for each talk
+  title: "Team EPIS: what it does for us",
+  room: "lp-824ngcugn0",   // random channel name; keep it so the QR code stays the same
   joinUrl: "",             // where this file is hosted, e.g. "https://YOURNAME.github.io/poll/"
                            // (leave empty if you present from the hosted page: it fills itself in)
-  shortLink: "",           // text printed under the QR, e.g. "tinyurl.com/bnl-poll"
+  shortLink: "",           // text printed under the QR, e.g. "tinyurl.com/epis-poll"
   phoneResults: true,      // phones also see results once they are shown on screen
   miniQR: true,            // small QR in the corner of question slides
-  headcount: 0,            // people in the room, for the cost meter (0 = count joined phones)
-  hourlyRate: 53.80,       // $/h for the cost meter: BLS median electrical-engineer wage, May 2024 ($111,910 / 2080 h)
-  rateNote: "at the median EE wage",
   brokers: [               // free public relays; phones use the first that answers
     "wss://broker.hivemq.com:8884/mqtt",
     "wss://broker.emqx.io:8084/mqtt",
     "wss://test.mosquitto.org:8081"
   ],
   slides: [
-    { type: "join", subtitle: "An interactive capabilities session. Phones out, please: this is the one meeting where that’s encouraged." },
+    /* ---------- ACT 1: WHAT DO THEY DO? ---------- */
+    { type: "join", subtitle: "An interactive session on Team EPIS. Phones out, please: today that’s the point." },
 
-    { type: "poll", id: "purpose", text: "What is the purpose of this meeting?",
-      options: ["Define our capabilities", "Learn what Don’s group does", "Juan needs to learn Don’s capabilities", "I don’t know, but it’s fun"] },
+    { type: "poll", id: "aware", text: "I know what EPIS can do.",
+      options: ["Yes", "Roughly", "No"] },
 
-    { type: "poll", id: "why", text: "Why do we need to define our capabilities?",
-      options: ["Because we don’t know what we’re doing", "Because Juan said so", "To reach out to sponsors", "Because it’s fun"] },
+    { type: "feed", id: "name", text: "Name one thing EPIS can do.", pick: 2 },
 
-    { type: "poll", id: "how", text: "How will defining our capabilities help us reach sponsors?",
-      options: ["Because it’s required", "Because it will, all right?", "We don’t know any other way", "It won’t. Back to real work; let Don decide"],
+    { type: "info", title: "Three labs, one roof",
+      bullets: ["PCB Design Group: multilayer boards, boards that are detector elements, readout and back-end electronics",
+                "Electronics Assembly Lab: assembly, troubleshooting, repair, cables, integration, deployment",
+                "HDI Lab: ultra-fine-pitch bump bonding, flip-chip, fine-pitch wire bonding, fluxless reflow, microspheres, encapsulation, fine-pitch epoxy integration of thin sensors"] },
+
+    /* ---------- ACT 2: IS IT UNIQUE? ---------- */
+    { type: "poll", id: "unique", text: "Which is closer to the truth?",
+      options: ["EPIS is unique worldwide: no one else can do what they do",
+                "Other labs, universities and companies can do what EPIS does"],
       reveal: "next" },
 
-    { type: "info", title: "Interim finding", lead: "Consensus reached: nobody is sure.",
-      bullets: ["So let’s test our collective expertise on something concrete"] },
+    { type: "poll", id: "materials", text: "How many different sensor materials does EPIS bond and integrate?",
+      options: ["1–2", "3–4", "6 or more"], correct: 2, reveal: "next",
+      explain: "Silicon, diamond, germanium, CdTe, CZT and perovskites, each with its own interconnect technique." },
 
-    { type: "poll", id: "bump", text: "Can we bump-bond a CZT sensor to its readout ASIC with standard lead-free solder bumps?",
-      options: ["Yes, standard flip-chip", "Yes, in nitrogen with good flux", "Yes, if we add underfill", "No"],
-      correct: 3, reveal: "next" },
+    { type: "poll", id: "clean", text: "Which of these needs a conventional cleanroom at EPIS?",
+      options: ["Bump bonding", "Flip-chip assembly", "Wire bonding", "None of them"], correct: 3, reveal: "next",
+      explain: "None. EPIS runs these assembly processes without a conventional cleanroom." },
 
-    { type: "info", title: "The answer: no", lead: "Lead-free solder reflows at about 240–260 °C. CZT is kept below about 150 °C, or its contacts and performance degrade.",
-      bullets: ["What works: low-temperature bonds, e.g. indium bumps or gold stud bumps with conductive adhesive",
-                "Most of us guessed. Don would have answered in one breath."] },
+    { type: "poll", id: "roof", text: "How many facilities at BNL bring all of this together under one roof?",
+      options: ["None", "One", "Two or three", "Several"], correct: 1, reveal: "next",
+      explain: "One: EPIS. No other facility at Brookhaven combines these capabilities." },
 
-    { type: "poll", id: "who", text: "So who should define our capabilities?",
-      options: ["Everyone here, by vote", "A committee, to be formed", "Juan", "Don: 40 years in the group"] },
+    { type: "info", title: "Rare as a combination",
+      lead: "Not unique technique by technique. Distinctive as a whole: within BNL, and as a partner for other labs and universities.",
+      bullets: ["Precision: ultra-fine-pitch bump bonding, flip-chip, fine-pitch wire bonding",
+                "Flexibility: fluxless reflow, microspheres, encapsulation, epoxy integration, no cleanroom needed",
+                "Materials: six sensor materials and counting",
+                "Experience: decades of detector integration"] },
 
-    { type: "info", title: "Meanwhile, the meter is running", meter: true },
+    { type: "poll", id: "core", text: "EPIS is a core capability of the Instrumentation Division.",
+      options: ["Agree", "Disagree"] },
 
-    { type: "info", title: "Our capabilities: draft A", dense: true,
-      bullets: [
-        "Design, layout and verification of printed circuit boards for operation across the full range of environments relevant to the Laboratory’s mission, including but not limited to room-temperature, cryogenic and high-radiation conditions, as well as other extreme environments as may be identified from time to time",
-        "Assembly and population of said printed circuit boards with any and all components, devices and subassemblies as required by present and future programs",
-        "Handling, die attach and adhesive bonding of integrated circuits, together with wire bonding and bump bonding of integrated circuits to sensors of various types",
-        "Provision of solutions to scientific and technical problems as they arise, in close collaboration with stakeholders across directorates"] },
+    /* ---------- ACT 3: WHY IT MATTERS TO US ---------- */
+    { type: "poll", id: "out", text: "Last time you sent a job OUTSIDE: from “I need it” to “it’s on my bench”?",
+      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"], reveal: "click" },
 
-    { type: "info", title: "Our capabilities: draft B", lead: "We turn sensors into working instruments.",
-      bullets: ["Boards for any environment: room temperature to cryogenic, high radiation",
-                "Everything mounted, glued, wire-bonded and bump-bonded to sensors",
-                "Your scientific problem, solved"] },
+    { type: "poll", id: "in", text: "Last time you asked EPIS: from “I need it” to “it’s on my bench”?",
+      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"], reveal: "click" },
 
-    { type: "poll", id: "draft", text: "Which version would you sign?",
-      options: ["Draft A", "Draft B", "Either: both are true", "Let Don write it"] },
+    { type: "compare", a: "out", b: "in", title: "Outside vs. down the hall", labels: ["Outside", "EPIS"] },
 
-    { type: "words", id: "missing", text: "What did we miss? A word or short phrase.", pick: 2 },
+    { type: "poll", id: "beam", text: "Day 2 of a 3-day beam time. A wire bond on the readout board lifts. What happens?",
+      options: ["Send it out for rework, wait 2–3 weeks", "Lose the beam time and reapply",
+                "Walk down the hall: rebonded within the hour", "Fix it myself and hope"] },
 
-    { type: "poll", id: "job1", text: "Quick check: are you considering changing your job?",
-      options: ["Yes", "No", "Not answering that on a lab network"], reveal: "click" },
+    { type: "feed", id: "saved", text: "Tell us about a time EPIS saved your day.", pick: 1 },
 
-    { type: "info", title: "Meanwhile, outside", lead: "What these skills earn elsewhere in the US, per year",
-      bullets: ["Electrical engineers, median: $111,910",
-                "Electronics engineers, median: $127,590",
-                "Top 10% of electrical engineers: above $172,050",
+    { type: "info", title: "What “just ask EPIS” replaces", strike: true,
+      bullets: ["The specification", "The drawing package", "Three quotes", "The purchase order", "The NDA",
+                "Shipping our ASICs out", "The clarification email", "The second round", "Shipping them back"],
+      punch: "The hour saves the experiment. Being next door saves the thinking." },
+
+    { type: "poll", id: "key", text: "When I need EPIS, what matters more to me?",
+      options: ["That it’s done HERE: hands-on, by people who know our detectors", "That it’s done NOW: the moment I need it, not in two weeks"],
+      reveal: "next" },
+
+    { type: "poll", id: "matters", text: "What matters most to you?",
+      options: ["It’s done by the agreed deadline", "It gets done at all", "It jumps the queue when my experiment is running", "I can see where it stands"] },
+
+    { type: "info", title: "Send it out, or walk down the hall?",
+      cols: [ { h: "Plan ahead", items: ["Deadline weeks away", "Routine boards, volume", "Outside vendors are fine"] },
+              { h: "Urgent", items: ["Beam time is running", "Visitors and a demo tomorrow", "A result to prove a point", "EPIS: prioritized, same day"] } ] },
+
+    /* ---------- ACT 4: MAKING IT WORK ---------- */
+    { type: "feed", id: "weak", text: "EPIS’s weakest point is…", pick: 1, reveal: "click" },
+
+    { type: "poll", id: "overhead", text: "EPIS should run on overhead, without a dedicated project charge code.",
+      options: ["Agree", "Disagree", "Mixed: base on overhead, large jobs charged"] },
+
+    { type: "poll", id: "job1", text: "Lately we’ve watched colleagues explore new opportunities. Honest question: are you looking too?",
+      options: ["Yes", "No", "Not answering that on a BNL network"], reveal: "click" },
+
+    { type: "bins", of: "job1", title: "Results, properly binned",
+      bins: [ { label: "Yes (including “not answering on a BNL network”)", from: [0, 2] },
+              { label: "No", from: [1] } ] },
+
+    { type: "info", title: "Meanwhile, out there", dense: true, lead: "What these skills earn per year in the US",
+      bullets: ["Electronics engineers in scientific R&D, average: $147,320",
                 "Electronics engineers in semiconductor manufacturing, average: $148,460",
-                "PCB design engineers: $82k–$123k on average, depending on who you ask"],
-      note: "Sources: U.S. Bureau of Labor Statistics, Occupational Outlook Handbook (medians, May 2024) and OEWS (percentile and industry average, May 2023); Salary.com and ZipRecruiter (PCB design engineers, 2026)." },
+                "Electronics engineers in New Jersey, average: $139,750",
+                "Top 10% of electronics engineers: above $179,690",
+                "Top 10% of electronics technicians: above $105,320"],
+      note: "Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2023." },
 
-    { type: "poll", id: "job2", text: "Now: are you considering changing your job?",
-      options: ["Yes", "No", "Not answering that on a lab network"], reveal: "click" },
+    { type: "poll", id: "job2", text: "Now: are you looking for new opportunities?",
+      options: ["Yes", "No", "Not answering that on a BNL network"], reveal: "click" },
 
-    { type: "compare", a: "job1", b: "job2", title: "Before and after the salary slide", labels: ["Before", "After"] },
+    { type: "compare", a: "job1", b: "job2", title: "Before and after the salary slide", labels: ["Before", "After"],
+      bins: [ { label: "Yes (including “not answering”)", from: [0, 2] }, { label: "No", from: [1] } ] },
 
-    { type: "info", title: "Conclusions", meter: true,
-      bullets: ["Our capabilities: ask Don",
-                "This meeting: see the meter",
-                "It was fun convening this one. I ran it as if it were my last time."] }
+    { type: "recap", title: "What the room said", items: [
+      { id: "aware", label: "Know what EPIS does" }, { id: "unique", label: "Closer to the truth" },
+      { id: "core", label: "Core capability" }, { score: true, label: "Quiz score", after: "Don: 100%" },
+      { id: "beam", label: "Lifted bond on beam day" }, { id: "key", label: "What matters more" },
+      { id: "matters", label: "What matters most" }, { id: "overhead", label: "Overhead funding" },
+      { shift: ["job1", "job2"], from: [0, 2], label: "Looking around, before → after" } ] },
+
+    { type: "info", title: "Speed is a capability",
+      lead: "Every technique EPIS uses exists somewhere. What exists only here is all of them, next door, within the hour.",
+      punch: "That doesn’t just save time. It saves the thinking, and sometimes the experiment." },
+
+    { type: "info", title: "Team EPIS", lead: "Three labs, one roof: PCB design, electronics assembly, high-density interconnect.",
+      bullets: ["Ultra-fine-pitch bump bonding, flip-chip, fine-pitch wire bonding, fluxless reflow, microspheres, encapsulation, with no conventional cleanroom required",
+                "Silicon, diamond, germanium, CdTe, CZT, perovskites",
+                "Decades of detector experience: from concept to working hardware, in hours when it matters"],
+      punch: "Thank you. It was fun convening this." }
   ]
 };
 </script>
@@ -165,12 +217,30 @@ body.pres{background:#0c0b0a;overflow:hidden;height:100vh}
 .info li::before{content:"";position:absolute;left:0;top:3.2cqh;width:1.2cqw;height:.3cqh;background:var(--acc)}
 .info .html{font-size:2.4cqw;margin-top:4cqh;max-width:72cqw}
 .info .lead{font:500 3cqw/1.25 Spectral,Georgia,serif;color:var(--acc);margin:3cqh 0 0;max-width:76cqw;text-wrap:balance}
-.info.dense h1{font-size:4.4cqw}.info.dense .lead{font-size:2.4cqw;margin-top:2cqh}.info.dense ul{margin-top:3cqh;max-width:84cqw}.info.dense li{font-size:1.75cqw;line-height:1.4;padding-block:1cqh}.info.dense li::before{top:2.3cqh}
+.info.dense h1{font-size:5cqw}.info.dense .lead{font-size:2.4cqw;margin-top:2cqh}.info.dense ul{margin-top:3cqh;max-width:84cqw}.info.dense li{font-size:2.5cqw;line-height:1.3;padding-block:.8cqh}.info.dense li::before{top:2.3cqh}
 .note{position:absolute;left:6cqw;right:6cqw;bottom:3.5cqh;font-size:1.15cqw;color:var(--mut);margin:0}
 .meter{display:flex;gap:5cqw;margin-top:6cqh;flex-wrap:wrap}
 .meter b{display:block;font:600 7cqw/1 Spectral,Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums}
 .meter span{font-size:1.7cqw;color:var(--mut)}
 .info ul+.meter,.info .lead+.meter{margin-top:4cqh}
+.join .here{margin-left:3cqw}
+.fd{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqh 1.6cqw;align-content:start}
+.fd .fc{background:#f3f3f6;border-radius:.8cqw;padding:1.4cqh 1.4cqw;font-size:1.8cqw;line-height:1.3;overflow-wrap:anywhere;border-left:.4cqw solid var(--tint)}
+.fd .fc.new{border-left-color:var(--acc);background:#eceefc}
+.res.hide.feed .hidmsg{display:block}.hide .fd{visibility:hidden}
+.explain{font-size:2.1cqw;margin:3.4cqh 0 0;padding-left:1.4cqw;border-left:.35cqw solid var(--ok);max-width:70cqw}
+.info ul.strike{columns:2;column-gap:5cqw;max-width:80cqw;margin-top:4cqh}
+.info ul.strike li{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:.3cqh;break-inside:avoid;padding-block:1cqh}
+.punch{font:500 3.2cqw/1.2 Spectral,Georgia,serif;color:var(--acc);margin:5cqh 0 0;max-width:80cqw;text-wrap:balance}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:5cqw;margin-top:5cqh;max-width:84cqw}
+.cols2 h3{font:600 3.4cqw/1.1 Spectral,Georgia,serif;margin:0;padding-bottom:1.4cqh;border-bottom:.3cqh solid var(--line)}
+.cols2>div:last-child h3{color:var(--acc);border-color:var(--acc)}
+.cols2 ul{margin-top:2cqh}.cols2 li:last-child{font-weight:600}
+.recap h1{font-size:5cqw}
+.rc{list-style:none;margin:3cqh 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2cqh 5cqw;max-width:88cqw}
+.rc li{padding:0!important}.rc li::before{display:none}
+.rc span{display:block;font-size:1.5cqw;color:var(--mut)}
+.rc b{display:block;font-size:1.9cqw;font-weight:600;line-height:1.25}
 .row.right .lab::after{content:" ✓";color:var(--ok);font-weight:700}
 .badge.ok{background:#dcf1e7;color:var(--ok)}
 .pair{display:grid;gap:.9cqh}.pair .track{height:3.6cqh}.track.b i{background:var(--acc)}
@@ -259,7 +329,8 @@ body.voter{--bg:#f6f6f8;--card:#fff;--ink:#14110f;--mut:#686873;--line:#e3e3e8;-
 .wf button,.vbtn{font:600 16px Inter,sans-serif;min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--sel);color:#fff;cursor:pointer}
 .wf button:disabled{opacity:.4}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;background:var(--sel);color:#fff;font-weight:500}
+.chip button{flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere;padding:6px 6px 6px 12px;border-radius:99px;background:var(--sel);color:#fff;font-weight:500}
 .chip button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#ffffff33}
 .sent{margin:14px 2px 0;font-size:14px;color:var(--ok);min-height:20px}
 @media (prefers-color-scheme:dark){.sent{color:#5ad19a}}
@@ -2605,10 +2676,11 @@ const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
 const rid = () => Math.random().toString(36).slice(2, 10);
-const isQ = s => s && ["poll", "multi", "scale", "words"].includes(s.type);
+const isQ = s => s && ["poll", "multi", "scale", "words", "feed"].includes(s.type);
 const hasMqtt = typeof mqtt !== "undefined";
 const cleanWord = w => String(w ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 24);
 const normWord = w => cleanWord(w).toLowerCase();
+const cleanText = w => String(w ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
 const hash = s => { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
 
 function rangeOf(q) { const r = q.range || [1, 5]; return [r[0] | 0, r[1] | 0]; }
@@ -2616,6 +2688,7 @@ function hintOf(q) {
   if (q.type === "poll") return "Pick one";
   if (q.type === "multi") return "Pick up to " + (q.pick || q.options.length);
   if (q.type === "scale") { const [a, b] = rangeOf(q); return "Rate " + a + "–" + b; }
+  if (q.type === "feed") return (q.pick || 1) === 1 ? "One answer" : "Up to " + q.pick + " answers";
   return "Up to " + (q.pick || 3) + (q.pick === 1 ? " word" : " words");
 }
 
@@ -2638,6 +2711,11 @@ function tally(q, m) {
     let sum = 0, voters = 0;
     for (const a of m.values()) if (Number.isInteger(a) && a >= lo && a <= hi) { counts[a - lo]++; sum += a; voters++; }
     return { counts, voters, mean: voters ? sum / voters : null };
+  }
+  if (q.type === "feed") {
+    let voters = 0, total = 0;
+    for (const a of m.values()) { if (!Array.isArray(a)) continue; const n = a.slice(0, q.pick || 1).filter(x => cleanText(x)).length; if (n) { voters++; total += n; } }
+    return { voters, total };
   }
   const w = new Map(); let voters = 0;
   for (const a of m.values()) {
@@ -2684,6 +2762,23 @@ function presenter() {
   for (let k = SLIDES.length - 1; k >= 0; k--) {
     const s = SLIDES[k];
     if (s.type === "compare" && !(byId[s.a] && byId[s.b] && (byId[s.a].options || []).length)) SLIDES.splice(k, 1);
+    if (s.type === "bins" && !(byId[s.of] && s.bins)) SLIDES.splice(k, 1);
+  }
+  const seriesOf = s => s.type === "compare" ? [s.a, s.b] : [s.of];
+  const groupsOf = s => s.bins || byId[seriesOf(s)[0]].options.map((o, i) => ({ label: o, from: [i] }));
+  const gpct = (t, g) => t.voters ? Math.round(g.from.reduce((a, i) => a + (t.counts[i] || 0), 0) / t.voters * 100) : 0;
+  const feedSeq = new Map(); let seqN = 0;
+  function noteFeed(qid, vid, a) {
+    if (!Array.isArray(a)) return;
+    for (const x of a) { const k = qid + "|" + vid + "|" + cleanText(x).toLowerCase(); if (!feedSeq.has(k)) feedSeq.set(k, ++seqN); }
+  }
+  function feedItems(q, n) {
+    const out = [], m = votes[q.id]; if (!m) return out;
+    for (const [vid, a] of m) {
+      if (!Array.isArray(a)) continue;
+      for (const x of a.slice(0, q.pick || 1)) { const t = cleanText(x); if (t) out.push([feedSeq.get(q.id + "|" + vid + "|" + t.toLowerCase()) || 0, t]); }
+    }
+    return out.sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]);
   }
 
   const joinUrl = C.joinUrl || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : "");
@@ -2692,7 +2787,7 @@ function presenter() {
 
   let epoch = null, idx = 0, miniOn = C.miniQR !== false, startAt = 0;
   const startKey = () => "px-start-" + ROOM + "-" + epoch;
-  const votes = {}, presence = new Set(), showOv = {}, locked = {};
+  const votes = {}, presence = new Set(), here = new Set(), showOv = {}, locked = {};
 
   app.innerHTML = '<div class="stage" id="stage"><div class="prog" id="prog"></div><div id="slide"></div></div>' +
     '<div class="status" aria-live="polite"><span class="dot" id="dot"></span><span id="stx">connecting</span></div>' +
@@ -2736,22 +2831,28 @@ function presenter() {
       el.innerHTML = '<section class="s join"><div class="jl"><h1' + (C.title.length > 22 ? ' class="long"' : "") + ">" + esc(C.title) + "</h1>" +
         (s.subtitle ? '<p class="sub">' + esc(s.subtitle) + "</p>" : "") +
         '<div class="go">Scan the code or open<span class="link">' + esc(shortTxt || "—") + "</span></div>" +
-        '<p class="joined"><b id="nj">0</b>joined</p></div>' +
+        '<p class="joined"><b id="nj">0</b>joined<span class="here"><b id="nh">0</b>here now</span></p></div>' +
         '<div class="qrbox">' + (bigQR || '<p class="qrwarn">Set <b>joinUrl</b> in CONFIG (the address where this file is hosted) to show the QR code.</p>') + "</div></section>";
     } else if (s.type === "info") {
       el.innerHTML = '<section class="s info' + (s.dense ? " dense" : "") + '"><h1>' + esc(s.title || "") + "</h1>" +
         (s.lead ? '<p class="lead">' + esc(s.lead) + "</p>" : "") +
-        (s.bullets ? "<ul>" + s.bullets.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>" : "") +
+        (s.bullets ? "<ul" + (s.strike ? ' class="strike"' : "") + ">" + s.bullets.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>" : "") +
+        (s.cols ? '<div class="cols2">' + s.cols.map(c => "<div><h3>" + esc(c.h) + "</h3><ul>" + (c.items || []).map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></div>").join("") + "</div>" : "") +
         (s.html ? '<div class="html">' + s.html + "</div>" : "") +
         (s.meter ? '<div class="meter"><div><b id="mMin">0</b><span>minutes</span></div><div><b id="mPpl">0</b><span>people</span></div><div><b id="mPh">0</b><span>person-hours</span></div>' +
           (C.hourlyRate ? '<div><b id="mUsd">$0</b><span>' + esc(C.rateNote || "cost") + "</span></div>" : "") + "</div>" : "") +
+        (s.punch ? '<p class="punch">' + esc(s.punch) + "</p>" : "") +
         (s.note ? '<p class="note">' + esc(s.note) + "</p>" : "") + "</section>";
-    } else if (s.type === "compare") {
-      const qa = byId[s.a], lab = s.labels || ["Before", "After"];
-      el.innerHTML = '<section class="s q"><h2>' + esc(s.title || qa.text) + "</h2>" +
-        '<p class="meta"><span><i class="key"></i>' + esc(lab[0]) + ' · <b id="na">0</b></span><span><i class="key b"></i>' + esc(lab[1]) + ' · <b id="nb">0</b></span></p>' +
-        '<div class="res"><div class="rows">' + qa.options.map((o, i) => '<div class="row" data-i="' + i + '"><span class="lab">' + esc(o) + '</span><div class="pair"><div class="track"><i></i></div><div class="track b"><i></i></div></div><span class="num"></span></div>').join("") +
-        "</div></div></section>";
+    } else if (s.type === "compare" || s.type === "bins") {
+      const two = s.type === "compare", lab = s.labels || ["Before", "After"], groups = groupsOf(s);
+      el.innerHTML = '<section class="s q"><h2>' + esc(s.title || byId[seriesOf(s)[0]].text) + "</h2>" +
+        (two ? '<p class="meta"><span><i class="key"></i>' + esc(lab[0]) + ' · <b id="na">0</b></span><span><i class="key b"></i>' + esc(lab[1]) + ' · <b id="nb">0</b></span></p>'
+             : '<p class="meta"><span><b id="na">0</b> responses</span></p>') +
+        '<div class="res"><div class="rows">' + groups.map((g, i) => '<div class="row" data-i="' + i + '"><span class="lab">' + esc(g.label) + "</span>" +
+          (two ? '<div class="pair"><div class="track"><i></i></div><div class="track b"><i></i></div></div>' : '<div class="track"><i></i></div>') +
+          '<span class="num"></span></div>').join("") + "</div></div></section>";
+    } else if (s.type === "recap") {
+      el.innerHTML = '<section class="s info recap"><h1>' + esc(s.title || "What the room said") + '</h1><ul class="rc" id="rc"></ul></section>';
     } else {
       const q = qOf(s), isRes = s.type === "results";
       let body = "";
@@ -2762,9 +2863,12 @@ function presenter() {
         for (let v = lo; v <= hi; v++) cols.push('<div class="col" data-i="' + (v - lo) + '"><em>0</em><i></i><span>' + v + "</span></div>");
         body = '<div class="hidmsg">Results hidden · press H to show</div><div class="scalebox"><div class="cols">' + cols.join("") + '</div><div class="mean"><b>–</b><span>average</span></div></div>' +
           (q.labels ? '<div class="ends"><span>' + esc(q.labels[0] || "") + "</span><span>" + esc(q.labels[1] || "") + "</span></div>" : "");
+      } else if (q.type === "feed") {
+        body = '<div class="hidmsg">Answers hidden · press H to show</div><div class="fd" id="feed"></div>';
       } else {
         body = '<div class="hidmsg">Results hidden · press H to show</div><div class="cloud"></div>';
       }
+      if (isRes && q.explain) body += '<p class="explain">' + esc(q.explain) + "</p>";
       el.innerHTML = '<section class="s q"><h2>' + esc(q.text) + "</h2>" +
         '<p class="meta"><span><b id="nv">0</b> <span id="nvl">responses</span></span><span>·</span><span>' + hintOf(q) + "</span>" +
         (isRes ? '<span class="badge rs">Results</span>' + (Number.isInteger(q.correct) ? '<span class="badge ok" id="okb"></span>' : "") : '<span class="badge" id="lk" hidden>Voting closed</span>') + "</p>" +
@@ -2780,15 +2884,40 @@ function presenter() {
     const s = cur();
     const nj = $("nj"); if (nj) nj.textContent = presence.size;
     tickMeter();
-    if (s.type === "compare") {
-      const qa = byId[s.a], qb = byId[s.b], ta = tally(qa, votes[qa.id]), tb = tally(qb, votes[qb.id]);
-      $("na").textContent = ta.voters; $("nb").textContent = tb.voters;
-      const pc = (t, i) => t.voters ? Math.round((t.counts[i] || 0) / t.voters * 100) : 0;
+    const nh = $("nh"); if (nh) nh.textContent = here.size;
+    if (s.type === "compare" || s.type === "bins") {
+      const ts = seriesOf(s).map(id => tally(byId[id], votes[id])), groups = groupsOf(s);
+      $("na").textContent = ts[0].voters; const nb = $("nb"); if (nb && ts[1]) nb.textContent = ts[1].voters;
+      const last = ts[ts.length - 1], top = Math.max(...groups.map(g => gpct(last, g)));
       document.querySelectorAll("#slide .row").forEach(r => {
-        const i = +r.dataset.i, [ia, ib] = r.querySelectorAll("i");
-        ia.style.width = pc(ta, i) + "%"; ib.style.width = pc(tb, i) + "%";
-        r.querySelector(".num").textContent = pc(ta, i) + "% → " + pc(tb, i) + "%";
+        const g = groups[+r.dataset.i], is = r.querySelectorAll("i");
+        ts.forEach((t, k) => is[k].style.width = gpct(t, g) + "%");
+        r.querySelector(".num").textContent = ts.length > 1 ? gpct(ts[0], g) + "% → " + gpct(ts[1], g) + "%" : gpct(ts[0], g) + "%";
+        if (ts.length === 1) r.classList.toggle("lead", last.voters > 0 && gpct(last, g) === top);
       });
+      return;
+    }
+    if (s.type === "recap") {
+      $("rc").innerHTML = (s.items || []).map(it => {
+        let v = "–";
+        if (it.score) {
+          const qs = SLIDES.filter(x => isQ(x) && Number.isInteger(x.correct)).map(x => tally(x, votes[x.id])).filter(t => t.voters);
+          const qq = SLIDES.filter(x => isQ(x) && Number.isInteger(x.correct)).filter(x => tally(x, votes[x.id]).voters);
+          if (qq.length) v = "The room: " + Math.round(qq.reduce((a, x) => { const t = tally(x, votes[x.id]); return a + t.counts[x.correct] / t.voters; }, 0) / qq.length * 100) + "%" + (it.after ? " · " + it.after : "");
+        } else if (it.shift && byId[it.shift[0]] && byId[it.shift[1]]) {
+          const g = { from: it.from || [0] }, a = tally(byId[it.shift[0]], votes[it.shift[0]]), b = tally(byId[it.shift[1]], votes[it.shift[1]]);
+          if (a.voters || b.voters) v = gpct(a, g) + "% → " + gpct(b, g) + "%";
+        } else if (it.id && byId[it.id]) {
+          const q = byId[it.id], t = tally(q, votes[q.id]);
+          if (t.voters) {
+            if (t.counts && q.type !== "scale") { const i = t.counts.indexOf(Math.max(...t.counts)); v = (q.options[i].length > 48 ? q.options[i].slice(0, 46).replace(/[\s,:;]+\S*$/, "") + "…" : q.options[i]) + " (" + Math.round(t.counts[i] / t.voters * 100) + "%)"; }
+            else if (q.type === "scale") v = "Average " + t.mean.toFixed(1);
+            else if (q.type === "feed") v = t.total + " answers";
+            else if (t.words && t.words.length) v = t.words[0][0];
+          }
+        }
+        return "<li><span>" + esc(it.label || "") + "</span><b>" + esc(v) + "</b></li>";
+      }).join("");
       return;
     }
     const q = qOf(s); if (!q) return;
@@ -2816,6 +2945,9 @@ function presenter() {
         cEl.classList.toggle("lead", c > 0 && c === top);
       });
       res.querySelector(".mean b").textContent = t.mean == null ? "–" : t.mean.toFixed(1);
+    } else if (q.type === "feed") {
+      $("nv").textContent = t.total; $("nvl").textContent = t.total === 1 ? "answer" : "answers";
+      $("feed").innerHTML = feedItems(q, q.show || 10).map((x, i) => '<div class="fc' + (i === 0 ? " new" : "") + '">' + esc(x) + "</div>").join("");
     } else {
       const cl = res.querySelector(".cloud"), max = t.words.length ? t.words[0][1] : 1;
       cl.innerHTML = t.words.map(([w, c], i) => '<span class="' + (c > 1 && c >= max * 0.6 ? "top" : c === 1 && max > 2 ? "lo" : "") + '" style="font-size:' + (2 + 5.2 * Math.sqrt(c / max)).toFixed(2) + 'cqw">' + esc(w) + "</span>").join("");
@@ -2825,7 +2957,7 @@ function presenter() {
   /* ---------- relay ---------- */
   const clients = hasMqtt ? BROKERS.map(url => {
     const c = connect(url);
-    c.on("connect", () => { c.subscribe(T + "/state", { qos: 1 }); if (epoch) { subEpoch(c); pubTo(c); } status(); });
+    c.on("connect", () => { c.subscribe([T + "/state", T + "/h/+"], { qos: 1 }); if (epoch) { subEpoch(c); pubTo(c); } status(); });
     ["close", "offline", "reconnect"].forEach(e => c.on(e, status));
     c.on("error", () => {});
     c.on("message", (topic, buf) => onMsg(topic, buf.toString()));
@@ -2836,7 +2968,7 @@ function presenter() {
   function status() {
     const up = clients.filter(c => c.connected).length, d = $("dot");
     d.className = "dot " + (up ? "on" : clients.length ? "" : "off");
-    $("stx").textContent = !hasMqtt ? "relay library missing" : up ? presence.size + " joined · " + up + "/" + clients.length + " relays" : "connecting…";
+    $("stx").textContent = !hasMqtt ? "relay library missing" : up ? presence.size + " joined · " + here.size + " here · " + up + "/" + clients.length + " relays" : "connecting…";
   }
 
   let initT = setTimeout(() => init(null), 2000);
@@ -2856,11 +2988,12 @@ function presenter() {
     if (p.length > 4000) return;
     if (topic === T + "/state") { if (!epoch && p) { try { init(JSON.parse(p)); } catch (e) {} } return; }
     const parts = topic.split("/");
+    if (parts[2] === "h" && parts.length === 4) { p ? here.add(parts[3]) : here.delete(parts[3]); if (!rq) rq = requestAnimationFrame(() => { rq = 0; update(); status(); }); return; }
     if (parts[2] !== epoch) return;
     if (parts[3] === "p") { p ? presence.add(parts[4]) : presence.delete(parts[4]); }
     else if (parts[3] === "v" && parts.length === 6) {
       const m = votes[parts[4]] || (votes[parts[4]] = new Map());
-      if (!p) m.delete(parts[5]); else { try { m.set(parts[5], JSON.parse(p).a); } catch (e) {} }
+      if (!p) m.delete(parts[5]); else { try { const a = JSON.parse(p).a; m.set(parts[5], a); if (byId[parts[4]] && byId[parts[4]].type === "feed") noteFeed(parts[4], parts[5], a); } catch (e) {} }
       if (qOf(cur()) && qOf(cur()).id === parts[4]) pubSoon();
     }
     if (!rq) rq = requestAnimationFrame(() => { rq = 0; update(); status(); });
@@ -2869,14 +3002,14 @@ function presenter() {
   function stateObj() {
     const s = cur(), base = { v: 1, epoch, idx, n: SLIDES.length, title: C.title };
     if (s.type === "join") return Object.assign(base, { kind: "join" });
-    if (s.type === "compare") return Object.assign(base, { kind: "info", heading: s.title || "" });
+    if (s.type === "compare" || s.type === "bins" || s.type === "recap") return Object.assign(base, { kind: "info", heading: s.title || "" });
     const q = qOf(s);
     if (!q) return Object.assign(base, { kind: "info", heading: s.title || "" });
     const vis = visible(s), out = Object.assign(base, {
       kind: "q", open: s.type !== "results" && !locked[q.id], show: vis,
       q: { id: q.id, type: q.type, text: q.text, options: q.options, pick: q.pick, range: q.range, labels: q.labels }
     });
-    if (vis && C.phoneResults !== false) out.res = tally(q, votes[q.id]);
+    if (vis && C.phoneResults !== false) { out.res = tally(q, votes[q.id]); if (q.type === "feed") out.res.items = feedItems(q, 6); }
     return out;
   }
   const pubTo = c => c.connected && c.publish(T + "/state", JSON.stringify(stateObj()), { qos: 1, retain: true });
@@ -2951,7 +3084,7 @@ function voter() {
   function tryConnect(i) {
     if (!hasMqtt) { conn = "fail"; render(); return; }
     if (i >= BROKERS.length) { conn = "fail"; render(); setTimeout(() => tryConnect(0), 4000); return; }
-    const c = connect(BROKERS[i], { reconnectPeriod: 0, connectTimeout: 5000 });
+    const c = connect(BROKERS[i], { reconnectPeriod: 0, connectTimeout: 5000, will: { topic: T + "/h/" + vid, payload: "", qos: 1, retain: true } });
     let done = false;
     const fail = () => { if (done) return; done = true; clearTimeout(tm); try { c.end(true); } catch (e) {} tryConnect(i + 1); };
     const tm = setTimeout(fail, 6000);
@@ -2960,7 +3093,10 @@ function voter() {
       if (done) return; done = true; clearTimeout(tm);
       client = c; c.options.reconnectPeriod = 2000; conn = "on";
       c.subscribe(T + "/state", { qos: 1 });
-      c.on("connect", () => { conn = "on"; c.subscribe(T + "/state", { qos: 1 }); if (epoch) join(); dot(); });
+      const hi = () => c.publish(T + "/h/" + vid, "1", { qos: 1, retain: true });
+      hi();
+      c.on("connect", () => { conn = "on"; c.subscribe(T + "/state", { qos: 1 }); hi(); if (epoch) join(); dot(); });
+      window.addEventListener("pagehide", () => { try { c.publish(T + "/h/" + vid, "", { qos: 0, retain: true }); } catch (e) {} });
       c.on("offline", () => { conn = "off"; dot(); });
       c.on("message", (t, b) => onMsg(t, b.toString()));
       render();
@@ -3010,6 +3146,8 @@ function voter() {
       const [lo] = rangeOf(q), mx = Math.max(1, ...r.counts);
       h += '<p style="margin:0 0 8px">Average <b>' + (r.mean == null ? "–" : Number(r.mean).toFixed(1)) + "</b></p>" +
         r.counts.map((c, i) => '<div class="vrow"><div><span>' + (lo + i) + "</span><b>" + c + '</b></div><div class="tr"><i style="width:' + (c / mx * 100) + '%"></i></div></div>').join("");
+    } else if (r.items) {
+      h += r.items.map(x => '<div class="vrow">' + esc(x) + "</div>").join("");
     } else if (r.words) {
       const mx = r.words.length ? r.words[0][1] : 1;
       h += '<div class="vwords">' + r.words.slice(0, 20).map(([w, c]) => '<span style="font-size:' + (15 + 16 * Math.sqrt(c / mx)).toFixed(0) + 'px">' + esc(w) + "</span>").join("") + "</div>";
@@ -3052,7 +3190,8 @@ function voter() {
       for (let v = lo; v <= hi; v++) b.push('<button class="opt" data-v="' + v + '">' + v + "</button>");
       form = '<div class="sc">' + b.join("") + "</div>" + (q.labels ? '<div class="sce"><span>' + esc(q.labels[0] || "") + "</span><span>" + esc(q.labels[1] || "") + "</span></div>" : "");
     } else {
-      form = '<form class="wf" id="wf"><input id="wi" maxlength="24" autocomplete="off" autocapitalize="none" enterkeyhint="send" placeholder="Type a word" aria-label="Your word"><button id="wb">Add</button></form><div class="chips" id="chips"></div>';
+      const fd = q.type === "feed";
+      form = '<form class="wf" id="wf"><input id="wi" maxlength="' + (fd ? 120 : 24) + '" autocomplete="off" ' + (fd ? "" : 'autocapitalize="none" ') + 'enterkeyhint="send" placeholder="' + (fd ? "Type your answer" : "Type a word") + '" aria-label="Your answer"><button id="wb">' + (fd ? "Send" : "Add") + '</button></form><div class="chips" id="chips"></div>';
     }
     body.innerHTML = '<div class="vc"><h2>' + esc(q.text) + '</h2><p class="hint">' + (state.open ? hintOf(q) : "") + "</p>" + form +
       '<p class="sent" id="sent" aria-live="polite">' + esc(sentMsg) + '</p><div id="rb">' + resHtml + "</div></div>";
@@ -3067,12 +3206,12 @@ function voter() {
       body.querySelectorAll(".opt").forEach(b => { const on = arr.includes(+b.dataset.i); b.classList.toggle("on", on); b.toggleAttribute("disabled", full && !on); });
     }
     if (q.type === "scale") body.querySelectorAll(".opt").forEach(b => b.classList.toggle("on", mine === +b.dataset.v));
-    if (q.type === "words") {
+    if (q.type === "words" || q.type === "feed") {
       const ch = $("chips"); if (!ch) return;
       const arr = Array.isArray(mine) ? mine : [];
       ch.innerHTML = arr.map((w, i) => '<span class="chip">' + esc(w) + '<button data-x="' + i + '" aria-label="Remove">×</button></span>').join("");
-      const full = arr.length >= (q.pick || 3), wi = $("wi"), wb = $("wb");
-      if (wi) { wi.disabled = full; wi.placeholder = full ? "Remove one to change" : "Type a word"; }
+      const full = arr.length >= (q.pick || (q.type === "feed" ? 1 : 3)), wi = $("wi"), wb = $("wb");
+      if (wi) { wi.disabled = full; wi.placeholder = full ? "Remove one to change" : q.type === "feed" ? "Type your answer" : "Type a word"; }
       if (wb) wb.disabled = full;
     }
   }
@@ -3087,11 +3226,12 @@ function voter() {
       if (k >= 0) arr.splice(k, 1); else if (arr.length < (q.pick || q.options.length)) arr.push(i); else return;
       send(q, arr);
     });
-    if (q.type === "words") {
+    if (q.type === "words" || q.type === "feed") {
+      const fd = q.type === "feed", lim = q.pick || (fd ? 1 : 3);
       $("wf").onsubmit = e => {
         e.preventDefault();
-        const w = cleanWord($("wi").value), arr = Array.isArray(myVotes[q.id]) ? myVotes[q.id].slice() : [];
-        if (!w || arr.some(x => normWord(x) === normWord(w)) || arr.length >= (q.pick || 3)) { $("wi").value = ""; return; }
+        const w = fd ? cleanText($("wi").value) : cleanWord($("wi").value), arr = Array.isArray(myVotes[q.id]) ? myVotes[q.id].slice() : [];
+        if (!w || arr.some(x => normWord(x) === normWord(w)) || arr.length >= lim) { $("wi").value = ""; return; }
         arr.push(w); $("wi").value = ""; send(q, arr);
       };
       $("chips").onclick = e => {
