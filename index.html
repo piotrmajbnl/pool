@@ -52,6 +52,7 @@ window.CONFIG = {
   phoneResults: true,      // phones also see results once they are shown on screen
   miniQR: true,            // small QR in the corner of question slides
   brokers: [               // free public relays; phones use the first that answers
+    "wss://mqtt.eclipseprojects.io:443/mqtt",   // port 443: gets through lab and guest Wi-Fi
     "wss://broker.hivemq.com:8884/mqtt",
     "wss://broker.emqx.io:8084/mqtt",
     "wss://test.mosquitto.org:8081"
@@ -3075,10 +3076,10 @@ function voter() {
   function tryConnect(i) {
     if (!hasMqtt) { conn = "fail"; render(); return; }
     if (i >= BROKERS.length) { conn = "fail"; render(); setTimeout(() => tryConnect(0), 4000); return; }
-    const c = connect(BROKERS[i], { reconnectPeriod: 0, connectTimeout: 5000, will: { topic: T + "/h/" + vid, payload: "", qos: 1, retain: true } });
+    const c = connect(BROKERS[i], { reconnectPeriod: 0, connectTimeout: 4500, will: { topic: T + "/h/" + vid, payload: "", qos: 1, retain: true } });
     let done = false;
     const fail = () => { if (done) return; done = true; clearTimeout(tm); try { c.end(true); } catch (e) {} tryConnect(i + 1); };
-    const tm = setTimeout(fail, 6000);
+    const tm = setTimeout(fail, 5000);
     c.on("error", fail);
     c.once("connect", () => {
       if (done) return; done = true; clearTimeout(tm);
