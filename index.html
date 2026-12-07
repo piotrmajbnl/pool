@@ -73,8 +73,7 @@ window.CONFIG = {
     /* ---------- ACT 2: IS IT UNIQUE? ---------- */
     { type: "poll", id: "unique", text: "Which is closer to the truth?",
       options: ["EPIS is unique worldwide: no one else can do what they do",
-                "Other labs, universities and companies can do what EPIS does"],
-      reveal: "next" },
+                "Other labs, universities and companies can do what EPIS does"] },
 
     { type: "poll", id: "materials", text: "How many different sensor materials does EPIS bond and integrate?",
       options: ["1–2", "3–4", "6 or more"], correct: 2, reveal: "next",
@@ -88,6 +87,8 @@ window.CONFIG = {
       options: ["None", "One", "Two or three", "Several"], correct: 1, reveal: "next",
       explain: "One: EPIS. No other facility at Brookhaven combines these capabilities." },
 
+    { type: "feed", id: "means", text: "What does this mean for me and my work?", pick: 1 },
+
     { type: "info", title: "Rare as a combination",
       lead: "Not unique technique by technique. Distinctive as a whole: within BNL, and as a partner for other labs and universities.",
       bullets: ["Precision: ultra-fine-pitch bump bonding, flip-chip, fine-pitch wire bonding",
@@ -100,18 +101,14 @@ window.CONFIG = {
 
     /* ---------- ACT 3: WHY IT MATTERS TO US ---------- */
     { type: "poll", id: "out", text: "Last time you sent a job OUTSIDE: from “I need it” to “it’s on my bench”?",
-      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"], reveal: "click" },
+      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"] },
 
     { type: "poll", id: "in", text: "Last time you asked EPIS: from “I need it” to “it’s on my bench”?",
-      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"], reveal: "click" },
-
-    { type: "compare", a: "out", b: "in", title: "Outside vs. down the hall", labels: ["Outside", "EPIS"] },
+      options: ["Same day", "Within a week", "1–4 weeks", "Over a month", "Still waiting"] },
 
     { type: "poll", id: "beam", text: "Day 2 of a 3-day beam time. A wire bond on the readout board lifts. What happens?",
       options: ["Send it out for rework, wait 2–3 weeks", "Lose the beam time and reapply",
                 "Walk down the hall: rebonded within the hour", "Fix it myself and hope"] },
-
-    { type: "feed", id: "saved", text: "Tell us about a time EPIS saved your day.", pick: 1 },
 
     { type: "info", title: "What “just ask EPIS” replaces", strike: true,
       bullets: ["The specification", "The drawing package", "Three quotes", "The purchase order", "The NDA",
@@ -119,8 +116,7 @@ window.CONFIG = {
       punch: "The hour saves the experiment. Being next door saves the thinking." },
 
     { type: "poll", id: "key", text: "When I need EPIS, what matters more to me?",
-      options: ["That it’s done HERE: hands-on, by people who know our detectors", "That it’s done NOW: the moment I need it, not in two weeks"],
-      reveal: "next" },
+      options: ["That it’s done HERE: hands-on, by people who know our detectors", "That it’s done NOW: the moment I need it, not in two weeks"] },
 
     { type: "poll", id: "matters", text: "What matters most to you?",
       options: ["It’s done by the agreed deadline", "It gets done at all", "It jumps the queue when my experiment is running", "I can see where it stands"] },
@@ -130,17 +126,15 @@ window.CONFIG = {
               { h: "Urgent", items: ["Beam time is running", "Visitors and a demo tomorrow", "A result to prove a point", "EPIS: prioritized, same day"] } ] },
 
     /* ---------- ACT 4: MAKING IT WORK ---------- */
-    { type: "feed", id: "weak", text: "EPIS’s weakest point is…", pick: 1, reveal: "click" },
+    { type: "feed", id: "weak", text: "EPIS’s weakest point is…", pick: 1 },
 
     { type: "poll", id: "overhead", text: "EPIS should run on overhead, without a dedicated project charge code.",
       options: ["Agree", "Disagree", "Mixed: base on overhead, large jobs charged"] },
 
-    { type: "poll", id: "job1", text: "Lately we’ve watched colleagues explore new opportunities. Honest question: are you looking too?",
-      options: ["Yes", "No", "Not answering that on a BNL network"], reveal: "click" },
+    { type: "feed", id: "why", text: "Why? Tell us the reason behind your vote on overhead.", pick: 1 },
 
-    { type: "bins", of: "job1", title: "Results, properly binned",
-      bins: [ { label: "Yes (including “not answering on a BNL network”)", from: [0, 2] },
-              { label: "No", from: [1] } ] },
+    { type: "poll", id: "job1", text: "Lately we’ve watched colleagues explore new opportunities. Honest question: are you looking too?",
+      options: ["Yes", "No", "Not answering that on a BNL network"] },
 
     { type: "info", title: "Meanwhile, out there", dense: true, lead: "What these skills earn per year in the US",
       bullets: ["Electronics engineers in scientific R&D, average: $147,320",
@@ -151,10 +145,7 @@ window.CONFIG = {
       note: "Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2023." },
 
     { type: "poll", id: "job2", text: "Now: are you looking for new opportunities?",
-      options: ["Yes", "No", "Not answering that on a BNL network"], reveal: "click" },
-
-    { type: "compare", a: "job1", b: "job2", title: "Before and after the salary slide", labels: ["Before", "After"],
-      bins: [ { label: "Yes (including “not answering”)", from: [0, 2] }, { label: "No", from: [1] } ] },
+      options: ["Yes", "No", "Not answering that on a BNL network"] },
 
     { type: "recap", title: "What the room said", items: [
       { id: "aware", label: "Know what EPIS does" }, { id: "unique", label: "Closer to the truth" },
